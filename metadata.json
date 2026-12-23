@@ -1,0 +1,6 @@
+{
+  "name": "RARE Expense",
+  "description": "Internal expense management, approvals, and multi-organization Zoho Expense sync platform for Rare Global Food Trading Corp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

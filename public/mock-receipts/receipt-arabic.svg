@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" width="420" height="620">
+  <rect width="420" height="620" fill="#F6F5F2"/>
+  <rect x="24" y="20" width="372" height="580" fill="#FFFFFF" stroke="#D6D3D1" stroke-width="1"/>
+  <text x="210" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="22" fill="#1C1917">مطعم الواحة للضيافة</text>
+  <text x="210" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="14" fill="#57534E">AL WAHA HOSPITALITY</text>
+  <text x="210" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#78716C">RIYADH · KSA · TRN 310294810200003</text>
+  <line x1="48" y1="128" x2="372" y2="128" stroke="#1C1917" stroke-dasharray="3 3"/>
+  <text x="48" y="158" font-family="JetBrains Mono, monospace" font-size="11" fill="#57534E">INV: #AW-9821</text>
+  <text x="372" y="158" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#57534E">14 DEC 2026</text>
+  <text x="48" y="202" font-family="Inter, sans-serif" font-size="13" fill="#1C1917">Mandi Platter (Large)</text>
+  <text x="372" y="202" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#1C1917">185.00</text>
+  <text x="48" y="234" font-family="Inter, sans-serif" font-size="13" fill="#1C1917">Grilled Mix Kebab</text>
+  <text x="372" y="234" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#1C1917">120.00</text>
+  <text x="48" y="266" font-family="Inter, sans-serif" font-size="13" fill="#1C1917">Fresh Mint Lemonade x4</text>
+  <text x="372" y="266" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#1C1917">64.00</text>
+  <text x="48" y="298" font-family="Inter, sans-serif" font-size="13" fill="#1C1917">Kunafa Sharing Dessert</text>
+  <text x="372" y="298" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#1C1917">55.00</text>
+  <line x1="48" y1="336" x2="372" y2="336" stroke="#1C1917" stroke-width="1"/>
+  <text x="48" y="366" font-family="JetBrains Mono, monospace" font-size="12" fill="#57534E">SUBTOTAL SAR</text>
+  <text x="372" y="366" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" fill="#1C1917">424.00</text>
+  <text x="48" y="392" font-family="JetBrains Mono, monospace" font-size="12" fill="#57534E">ZATCA VAT 15%</text>
+  <text x="372" y="392" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" fill="#1C1917">63.60</text>
+  <rect x="44" y="416" width="332" height="48" fill="#14532D"/>
+  <text x="60" y="446" font-family="Inter, sans-serif" font-weight="700" font-size="16" fill="#FFFFFF">الإجمالي · TOTAL SAR</text>
+  <text x="360" y="446" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="600" font-size="18" fill="#FFFFFF">487.60</text>
+  <rect x="48" y="494" width="78" height="78" fill="#FFFFFF" stroke="#1C1917" stroke-width="1"/>
+  <rect x="56" y="502" width="18" height="18" fill="#1C1917"/>
+  <rect x="100" y="502" width="18" height="18" fill="#1C1917"/>
+  <rect x="56" y="546" width="18" height="18" fill="#1C1917"/>
+  <rect x="80" y="524" width="16" height="16" fill="#1C1917"/>
+  <rect x="104" y="548" width="10" height="10" fill="#1C1917"/>
+  <text x="142" y="524" font-family="JetBrains Mono, monospace" font-size="10" fill="#57534E">ZATCA E-INVOICE QR</text>
+  <text x="142" y="542" font-family="JetBrains Mono, monospace" font-size="10" fill="#15803D">AR → EN DETECTED</text>
+</svg>

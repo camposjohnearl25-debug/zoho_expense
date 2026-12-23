@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" width="420" height="620">
+  <rect width="420" height="620" fill="#F8FAFC"/>
+  <rect x="24" y="20" width="372" height="580" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <rect x="24" y="20" width="372" height="10" fill="#D97706"/>
+  <text x="210" y="70" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="24" fill="#111">ENOC STATION 1042</text>
+  <text x="210" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#525252">JEBEL ALI FREE ZONE · FUEL RECEIPT</text>
+  <line x1="48" y1="116" x2="372" y2="116" stroke="#111" stroke-dasharray="4 4"/>
+  <text x="48" y="150" font-family="JetBrains Mono, monospace" font-size="12" fill="#525252">DATE: 19 DEC 2026 08:42</text>
+  <text x="48" y="174" font-family="JetBrains Mono, monospace" font-size="12" fill="#525252">PUMP #06 · SUPER 98</text>
+  <text x="48" y="198" font-family="JetBrains Mono, monospace" font-size="12" fill="#525252">PLATE: DXB R 88421</text>
+  <line x1="48" y1="224" x2="372" y2="224" stroke="#E5E5E5"/>
+  <text x="48" y="264" font-family="Inter, sans-serif" font-size="14" fill="#111">Volume</text>
+  <text x="372" y="264" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="14" fill="#111">62.40 L</text>
+  <text x="48" y="298" font-family="Inter, sans-serif" font-size="14" fill="#111">Rate / Liter</text>
+  <text x="372" y="298" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="14" fill="#111">2.85 AED</text>
+  <text x="48" y="332" font-family="Inter, sans-serif" font-size="14" fill="#111">VAT 5% (Included)</text>
+  <text x="372" y="332" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="14" fill="#111">8.47 AED</text>
+  <rect x="44" y="372" width="332" height="52" fill="#FEF3C7" stroke="#D97706"/>
+  <text x="60" y="404" font-family="Inter, sans-serif" font-weight="700" font-size="16" fill="#78350F">TOTAL AED</text>
+  <text x="360" y="404" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="600" font-size="20" fill="#78350F">177.84</text>
+  <text x="48" y="472" font-family="JetBrains Mono, monospace" font-size="10" fill="#737373">PAYMENT: FLEET CARD ••9012</text>
+  <text x="48" y="492" font-family="JetBrains Mono, monospace" font-size="10" fill="#737373">LOGISTICS · COLD-CHAIN VAN 04</text>
+</svg>

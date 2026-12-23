@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" width="420" height="620">
+  <rect width="420" height="620" fill="#F8F8F6"/>
+  <rect x="24" y="20" width="372" height="580" fill="#FFFFFF" stroke="#E4E4E2" stroke-width="1"/>
+  <rect x="24" y="20" width="372" height="8" fill="#18181B"/>
+  <text x="210" y="72" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="22" fill="#111">CARMA BISTRO DUBAI</text>
+  <text x="210" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#525252">DIFC GATE VILLAGE 04 · UAE</text>
+  <text x="210" y="112" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#737373">TRN: 100492817300003</text>
+  <line x1="48" y1="132" x2="372" y2="132" stroke="#111" stroke-dasharray="4 4" stroke-width="1"/>
+  <text x="48" y="160" font-family="JetBrains Mono, monospace" font-size="11" fill="#525252">DATE: 18 DEC 2026</text>
+  <text x="372" y="160" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#525252">CHK #40912</text>
+  <text x="48" y="180" font-family="JetBrains Mono, monospace" font-size="11" fill="#525252">TABLE: 14 · GUESTS: 4</text>
+  <line x1="48" y1="198" x2="372" y2="198" stroke="#E5E5E5" stroke-width="1"/>
+  <text x="48" y="230" font-family="Inter, sans-serif" font-size="13" fill="#111">2x Grilled Hammour Fillet</text>
+  <text x="372" y="230" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#111">240.00</text>
+  <text x="48" y="258" font-family="Inter, sans-serif" font-size="13" fill="#111">1x Truffle Flatbread</text>
+  <text x="372" y="258" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#111">68.00</text>
+  <text x="48" y="286" font-family="Inter, sans-serif" font-size="13" fill="#111">2x Seasonal Greens Salad</text>
+  <text x="372" y="286" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#111">84.00</text>
+  <text x="48" y="314" font-family="Inter, sans-serif" font-size="13" fill="#111">4x Sparkling Water 750ml</text>
+  <text x="372" y="314" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#111">72.00</text>
+  <text x="48" y="342" font-family="Inter, sans-serif" font-size="13" fill="#111">2x Arabic Coffee Service</text>
+  <text x="372" y="342" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#111">50.00</text>
+  <line x1="48" y1="368" x2="372" y2="368" stroke="#111" stroke-width="1"/>
+  <text x="48" y="398" font-family="JetBrains Mono, monospace" font-size="12" fill="#525252">SUBTOTAL</text>
+  <text x="372" y="398" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" fill="#111">514.00</text>
+  <text x="48" y="422" font-family="JetBrains Mono, monospace" font-size="12" fill="#525252">VAT 5%</text>
+  <text x="372" y="422" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" fill="#111">25.70</text>
+  <rect x="44" y="440" width="332" height="44" fill="#F4F4F5"/>
+  <text x="58" y="468" font-family="Inter, sans-serif" font-weight="700" font-size="16" fill="#111">TOTAL AED</text>
+  <text x="362" y="468" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="600" font-size="18" fill="#111">539.70</text>
+  <circle cx="322" cy="524" r="34" fill="none" stroke="#B91C1C" stroke-width="2" opacity="0.72"/>
+  <text x="322" y="520" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#B91C1C" opacity="0.8">PAID</text>
+  <text x="322" y="534" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#B91C1C" opacity="0.8">CARD ••4421</text>
+  <text x="48" y="524" font-family="JetBrains Mono, monospace" font-size="10" fill="#737373">AUTH: 883219</text>
+  <text x="48" y="542" font-family="JetBrains Mono, monospace" font-size="10" fill="#737373">THANK YOU FOR DINING</text>
+  <rect x="48" y="562" width="180" height="20" fill="#18181B" opacity="0.85"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" width="420" height="620">
+  <rect width="420" height="620" fill="#F4F4F5"/>
+  <rect x="24" y="20" width="372" height="580" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+  <text x="48" y="64" font-family="Inter, sans-serif" font-weight="700" font-size="22" fill="#09090B">THE ADDRESS</text>
+  <text x="48" y="84" font-family="JetBrains Mono, monospace" font-size="10" fill="#52525B">DOWNTOWN DUBAI · FOLIO INVOICE</text>
+  <text x="372" y="64" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#52525B">RM 2814</text>
+  <line x1="48" y1="108" x2="372" y2="108" stroke="#09090B" stroke-width="1.5"/>
+  <text x="48" y="138" font-family="JetBrains Mono, monospace" font-size="10" fill="#71717A">CHECK-IN: 10 DEC 2026</text>
+  <text x="372" y="138" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#71717A">CHECK-OUT: 13 DEC 2026</text>
+  <text x="48" y="160" font-family="Inter, sans-serif" font-weight="600" font-size="13" fill="#09090B">Guest: Gulfood Delegation</text>
+  <line x1="48" y1="180" x2="372" y2="180" stroke="#E4E4E7"/>
+  <text x="48" y="216" font-family="Inter, sans-serif" font-size="13" fill="#18181B">10 DEC · Deluxe Room Rate</text>
+  <text x="372" y="216" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#18181B">780.00</text>
+  <text x="48" y="246" font-family="Inter, sans-serif" font-size="13" fill="#18181B">11 DEC · Deluxe Room Rate</text>
+  <text x="372" y="246" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#18181B">780.00</text>
+  <text x="48" y="276" font-family="Inter, sans-serif" font-size="13" fill="#18181B">12 DEC · Deluxe Room Rate</text>
+  <text x="372" y="276" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#18181B">780.00</text>
+  <text x="48" y="306" font-family="Inter, sans-serif" font-size="13" fill="#18181B">Tourism Dirham Fee (3 nights)</text>
+  <text x="372" y="306" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#18181B">60.00</text>
+  <text x="48" y="336" font-family="Inter, sans-serif" font-size="13" fill="#18181B">Laundry &amp; Pressing</text>
+  <text x="372" y="336" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#18181B">95.00</text>
+  <line x1="48" y1="368" x2="372" y2="368" stroke="#09090B"/>
+  <text x="48" y="396" font-family="JetBrains Mono, monospace" font-size="12" fill="#52525B">MUNICIPALITY FEE + VAT 5%</text>
+  <text x="372" y="396" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" fill="#18181B">124.75</text>
+  <rect x="44" y="424" width="332" height="50" fill="#18181B"/>
+  <text x="60" y="455" font-family="Inter, sans-serif" font-weight="700" font-size="16" fill="#FFFFFF">TOTAL AED</text>
+  <text x="360" y="455" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="600" font-size="18" fill="#FFFFFF">2,619.75</text>
+  <text x="48" y="514" font-family="JetBrains Mono, monospace" font-size="10" fill="#71717A">SETTLED · CORP VISA ••4421</text>
+  <text x="48" y="534" font-family="JetBrains Mono, monospace" font-size="10" fill="#15803D">BALANCE DUE: 0.00 AED</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" width="420" height="620">
+  <rect width="420" height="620" fill="#F5F7F9"/>
+  <rect x="24" y="20" width="372" height="580" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="24" y="20" width="372" height="62" fill="#0F172A"/>
+  <text x="48" y="54" font-family="Inter, sans-serif" font-weight="700" font-size="20" fill="#FFFFFF">EMIRATES SKYLINE</text>
+  <text x="48" y="70" font-family="JetBrains Mono, monospace" font-size="10" fill="#94A3B8">E-TICKET &amp; TAX INVOICE</text>
+  <text x="372" y="54" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#FFFFFF">DXB → BOM</text>
+  <text x="48" y="118" font-family="JetBrains Mono, monospace" font-size="10" fill="#737373">PASSENGER</text>
+  <text x="48" y="136" font-family="Inter, sans-serif" font-weight="600" font-size="14" fill="#111">AL-MANSOORI / TARIK</text>
+  <text x="372" y="118" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#737373">PNR REF</text>
+  <text x="372" y="136" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="600" font-size="14" fill="#111">RG884K</text>
+  <line x1="48" y1="158" x2="372" y2="158" stroke="#E5E5E5"/>
+  <text x="48" y="186" font-family="JetBrains Mono, monospace" font-size="11" fill="#525252">FLIGHT EK504 · 12 DEC 2026</text>
+  <text x="48" y="206" font-family="JetBrains Mono, monospace" font-size="11" fill="#525252">RETURN EK505 · 15 DEC 2026</text>
+  <text x="48" y="226" font-family="JetBrains Mono, monospace" font-size="11" fill="#525252">CABIN: ECONOMY FLEX</text>
+  <line x1="48" y1="248" x2="372" y2="248" stroke="#111" stroke-dasharray="4 4"/>
+  <text x="48" y="282" font-family="Inter, sans-serif" font-size="13" fill="#111">Base Airfare (Round Trip)</text>
+  <text x="372" y="282" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#111">1,420.00</text>
+  <text x="48" y="312" font-family="Inter, sans-serif" font-size="13" fill="#111">Airport Passenger Facility Fee</text>
+  <text x="372" y="312" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#111">185.00</text>
+  <text x="48" y="342" font-family="Inter, sans-serif" font-size="13" fill="#111">Carrier Fuel Surcharge</text>
+  <text x="372" y="342" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#111">245.00</text>
+  <text x="48" y="372" font-family="Inter, sans-serif" font-size="13" fill="#111">Seat Selection (14A)</text>
+  <text x="372" y="372" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#111">60.00</text>
+  <rect x="44" y="410" width="332" height="52" fill="#0F172A"/>
+  <text x="60" y="442" font-family="Inter, sans-serif" font-weight="700" font-size="16" fill="#FFFFFF">TOTAL AED</text>
+  <text x="360" y="442" text-anchor="end" font-family="JetBrains Mono, monospace" font-weight="600" font-size="18" fill="#FFFFFF">1,910.00</text>
+  <text x="48" y="504" font-family="JetBrains Mono, monospace" font-size="10" fill="#737373">VAT 0% · INTERNATIONAL CARRIAGE</text>
+  <text x="48" y="524" font-family="JetBrains Mono, monospace" font-size="10" fill="#1D4ED8">VERIFIED ELECTRONIC DOCUMENT</text>
+  <line x1="48" y1="556" x2="372" y2="556" stroke="#E5E5E5"/>
+  <text x="48" y="576" font-family="JetBrains Mono, monospace" font-size="9" fill="#737373">TICKET NO: 176-9402819482</text>
+</svg>
