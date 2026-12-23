@@ -41,7 +41,7 @@ import type { RoleCode } from '@/src/types';
 
 interface NavGroup {
   header: string;
-  items: { label: string; to: string; icon: typeof Home; badge?: number; visible?: boolean }[];
+  items: { label: string; to: string; icon: typeof Home; createTo?: string; badge?: number; visible?: boolean }[];
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -105,11 +105,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       header: 'Workspace',
       items: [
         { label: 'Home', to: '/', icon: Home, visible: true },
-        { label: 'Expenses', to: '/expenses', icon: Receipt, visible: true },
-        { label: 'Reports', to: '/reports', icon: FileText, visible: true },
-        { label: 'Trips', to: '/trips', icon: Plane, visible: true },
-        { label: 'Advances', to: '/advances', icon: Banknote, visible: true },
-        { label: 'Purchase Requests', to: '/purchase-requests', icon: ShoppingCart, visible: true },
+        { label: 'Expenses', to: '/expenses', icon: Receipt, createTo: '/expenses?new=1', visible: true },
+        { label: 'Reports', to: '/reports', icon: FileText, createTo: '/reports?new=1', visible: true },
+        { label: 'Trips', to: '/trips', icon: Plane, createTo: '/trips?new=1', visible: true },
+        { label: 'Advances', to: '/advances', icon: Banknote, createTo: '/advances?new=1', visible: true },
+        { label: 'Purchase Requests', to: '/purchase-requests', icon: ShoppingCart, createTo: '/purchase-requests?new=1', visible: true },
       ],
     },
     {
@@ -151,24 +151,24 @@ export function AppShell({ children }: { children: ReactNode }) {
       <AssistantPanel />
       <ToastHost />
 
-      {/* Desktop Dark Sidebar (#0A0A0A) */}
+      {/* Desktop sidebar */}
       <aside
         className={cn(
-          'hidden md:flex flex-col shrink-0 bg-ink text-ink-fg border-r border-ink-line transition-[width] duration-300 sticky top-0 h-screen',
+          'hidden md:flex flex-col shrink-0 bg-[#f7f7ff] text-[#202b43] border-r border-[#e5e7f0] transition-[width] duration-300 sticky top-0 h-screen',
           sidebarCollapsed ? 'w-[68px]' : 'w-[244px]'
         )}
       >
-        <div className="flex h-14 items-center justify-between border-b border-ink-line px-4">
+        <div className="flex h-14 items-center justify-between border-b border-[#e5e7f0] px-4">
           <button
             onClick={() => navigate('/')}
-            className="text-[22px] font-bold tracking-tighter text-white cursor-pointer"
+            className="text-[22px] font-bold tracking-tighter text-[#a51f2b] cursor-pointer"
           >
             {sidebarCollapsed ? 'r.' : 'rare.'}
           </button>
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
             aria-label="Toggle sidebar"
-            className="text-white/50 hover:text-white cursor-pointer"
+            className="text-[#7a849a] hover:text-[#26334a] cursor-pointer"
           >
             {sidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
@@ -178,46 +178,67 @@ export function AppShell({ children }: { children: ReactNode }) {
           {groups.map((g) => (
             <div key={g.header}>
               {!sidebarCollapsed && (
-                <div className="mono-meta text-[10px] text-white/40 px-2.5 mb-2">{g.header}</div>
+                <div className="mono-meta text-[10px] text-[#858da2] px-2.5 mb-2">{g.header}</div>
               )}
               <div className="space-y-0.5">
                 {g.items
                   .filter((it) => it.visible)
-                  .map(({ label, to, icon: Icon, badge }) => (
-                    <NavLink
-                      key={to}
-                      to={to}
-                      end={to === '/'}
-                      className={({ isActive }) =>
-                        cn(
-                          'flex items-center justify-between gap-2 rounded-[6px] px-2.5 py-2 text-[13px] font-medium transition-colors duration-180',
-                          isActive
-                            ? 'bg-white text-black'
-                            : 'text-white/70 hover:bg-white/10 hover:text-white'
-                        )
-                      }
-                    >
-                      <span className="flex items-center gap-2.5 min-w-0">
-                        <Icon className="h-4 w-4 shrink-0" strokeWidth={1.6} />
-                        {!sidebarCollapsed && <span className="truncate">{label}</span>}
-                      </span>
-                      {!sidebarCollapsed && badge !== undefined && badge > 0 && (
-                        <span className="font-mono text-[10px] tabular-nums opacity-75">
-                          {badge}
+                  .map(({ label, to, createTo, icon: Icon, badge }) => {
+                    const isActive = to === '/'
+                      ? location.pathname === '/'
+                      : location.pathname === to || location.pathname.startsWith(`${to}/`);
+                    const createLabel = label === 'Expenses' ? 'expense' : label === 'Reports' ? 'report' : label === 'Trips' ? 'trip' : label === 'Advances' ? 'advance' : 'purchase request';
+                    return <div key={to} className="group flex overflow-hidden rounded-[7px]">
+                      <NavLink
+                        to={to}
+                        end={to === '/'}
+                        className={({ isActive }) =>
+                          cn(
+                            'flex min-w-0 flex-1 items-center gap-2 py-2 text-[13px] font-medium transition-colors duration-180',
+                            sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-2.5',
+                            isActive
+                              ? 'bg-[#3b82f6] text-white'
+                              : 'text-[#26334a] hover:bg-[#ececf8]'
+                          )
+                        }
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <Icon className="h-4 w-4 shrink-0" strokeWidth={1.6} />
+                          {!sidebarCollapsed && <span className="truncate">{label}</span>}
                         </span>
+                        {!sidebarCollapsed && badge !== undefined && badge > 0 && (
+                          <span className="font-mono text-[10px] tabular-nums opacity-75">{badge}</span>
+                        )}
+                      </NavLink>
+                      {createTo && (
+                        <button
+                          type="button"
+                          onClick={() => navigate(createTo)}
+                          aria-label={`Create ${createLabel}`}
+                          title={`Create ${createLabel}`}
+                          className={cn(
+                            'flex shrink-0 items-center justify-center transition-[opacity,background-color,color] focus-visible:opacity-100 focus-visible:pointer-events-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1d4ed8]',
+                            sidebarCollapsed ? 'w-5' : 'w-8',
+                            isActive
+                              ? 'pointer-events-auto bg-[#3b82f6] text-white opacity-100'
+                              : 'pointer-events-none bg-white text-[#3b82f6] opacity-0 group-hover:pointer-events-auto group-hover:bg-[#3b82f6] group-hover:text-white group-hover:opacity-100'
+                          )}
+                        >
+                          <Plus className="h-4 w-4" strokeWidth={2} />
+                        </button>
                       )}
-                    </NavLink>
-                  ))}
+                    </div>;
+                  })}
               </div>
             </div>
           ))}
         </div>
 
         {/* Role Switcher & User Card */}
-        <div className="border-t border-ink-line p-3 space-y-2.5">
+        <div className="border-t border-[#e5e7f0] p-3 space-y-2.5">
           {!sidebarCollapsed && (
-            <div className="rounded-[6px] border border-white/10 p-2">
-              <div className="mono-meta text-[9px] text-white/45 mb-1.5">Active Role</div>
+            <div className="rounded-[6px] border border-[#e1e4ee] p-2">
+              <div className="mono-meta text-[9px] text-[#858da2] mb-1.5">Active Role</div>
               <select
                 value={activeRole}
                 onChange={(e) => {
@@ -225,12 +246,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                   setActiveRole(r);
                   pushToast(`Switched view to ${r.toUpperCase()}`);
                 }}
-                className="w-full bg-transparent text-[12px] font-medium text-white outline-none cursor-pointer"
+                className="w-full bg-transparent text-[12px] font-medium text-[#26334a] outline-none cursor-pointer"
               >
-                <option value="admin" className="bg-[#0A0A0A] text-white">Finance Admin</option>
-                <option value="approver" className="bg-[#0A0A0A] text-white">Approver (Manager)</option>
-                <option value="employee" className="bg-[#0A0A0A] text-white">Employee</option>
-                <option value="auditor" className="bg-[#0A0A0A] text-white">Auditor (Read-only)</option>
+                <option value="admin">Finance Admin</option>
+                <option value="approver">Approver (Manager)</option>
+                <option value="employee">Employee</option>
+                <option value="auditor">Auditor (Read-only)</option>
               </select>
             </div>
           )}
@@ -240,15 +261,15 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => navigate('/profile')}
               className="flex items-center gap-2.5 min-w-0 text-left hover:opacity-85 cursor-pointer"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-bold text-black">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e7ebf7] text-[11px] font-bold text-[#26334a]">
                 {user.first_name[0]}{user.last_name[0]}
               </span>
               {!sidebarCollapsed && (
                 <span className="min-w-0">
-                  <div className="text-[12px] font-semibold text-white truncate">
+                  <div className="text-[12px] font-semibold text-[#26334a] truncate">
                     {user.first_name} {user.last_name}
                   </div>
-                  <div className="font-mono text-[10px] text-white/45 truncate uppercase">
+                  <div className="font-mono text-[10px] text-[#858da2] truncate uppercase">
                     {activeRole}
                   </div>
                 </span>
@@ -261,7 +282,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   navigate('/login');
                 }}
                 aria-label="Sign out"
-                className="text-white/50 hover:text-white cursor-pointer"
+                className="text-[#858da2] hover:text-[#26334a] cursor-pointer"
               >
                 <LogOut className="h-4 w-4" />
               </button>

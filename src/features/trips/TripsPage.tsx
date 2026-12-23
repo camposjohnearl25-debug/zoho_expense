@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { BriefcaseBusiness, Plane, Plus } from 'lucide-react';
 import { useDb } from '@/src/hooks/useDbData';
@@ -16,6 +16,9 @@ export function TripsPage() {
   const pushToast = useUIStore((s) => s.pushToast);
   const [params, setParams] = useSearchParams();
   const [open, setOpen] = useState(params.get('new') === '1');
+  useEffect(() => {
+    if (params.get('new') === '1') setOpen(true);
+  }, [params]);
   const [name, setName] = useState('');
   const [city, setCity] = useState('Riyadh');
   const [country, setCountry] = useState('Saudi Arabia');

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { useDb } from '@/src/hooks/useDbData';
 import { useSessionStore } from '@/src/store/session';
@@ -13,10 +14,18 @@ export function AdvancesPage() {
   const db = useDb();
   const { userId, activeRole } = useSessionStore();
   const pushToast = useUIStore((s) => s.pushToast);
-  const [open, setOpen] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const [open, setOpen] = useState(params.get('new') === '1');
   const [amount, setAmount] = useState('2500');
   const [purpose, setPurpose] = useState('');
   const [dueDate, setDueDate] = useState('2027-01-20');
+  useEffect(() => {
+    if (params.get('new') === '1') setOpen(true);
+  }, [params]);
+  const closeForm = () => {
+    setOpen(false);
+    if (params.has('new')) setParams({});
+  };
 
   const isAdm = activeRole === 'admin';
 
@@ -93,12 +102,12 @@ export function AdvancesPage() {
         </div>
       </div>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Request cash advance.">
+      <Modal open={open} onClose={closeForm} title="Request Advance">
         <form
           onSubmit={async (e) => {
             e.preventDefault();
             await rareApi.createAdvance({ employee_id: userId, branch_id: 'br-rare', amount, purpose, due_date: dueDate });
-            setOpen(false);
+            closeForm();
             setPurpose('');
             pushToast('Cash advance requested.');
           }}
@@ -119,7 +128,7 @@ export function AdvancesPage() {
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="secondary" type="button" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="secondary" type="button" onClick={closeForm}>Cancel</Button>
             <Button type="submit">Submit request</Button>
           </div>
         </form>

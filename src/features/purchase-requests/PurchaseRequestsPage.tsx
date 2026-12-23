@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Check, Plus } from 'lucide-react';
 import { useDb } from '@/src/hooks/useDbData';
 import { useSessionStore } from '@/src/store/session';
@@ -12,11 +13,19 @@ export function PurchaseRequestsPage() {
   const db = useDb();
   const { userId } = useSessionStore();
   const pushToast = useUIStore((s) => s.pushToast);
-  const [open, setOpen] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const [open, setOpen] = useState(params.get('new') === '1');
   const [itemName, setItemName] = useState('');
   const [qty, setQty] = useState('20');
   const [unitCost, setUnitCost] = useState('95');
   const [notes, setNotes] = useState('');
+  useEffect(() => {
+    if (params.get('new') === '1') setOpen(true);
+  }, [params]);
+  const closeForm = () => {
+    setOpen(false);
+    if (params.has('new')) setParams({});
+  };
 
   return (
     <div className="space-y-5">
@@ -98,7 +107,7 @@ export function PurchaseRequestsPage() {
         })}
       </div>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Create purchase request.">
+      <Modal open={open} onClose={closeForm} title="New Purchase Request">
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -109,7 +118,7 @@ export function PurchaseRequestsPage() {
               notes,
               items: [{ item_name: itemName, quantity: qty, unit: 'pcs', estimated_unit_cost: unitCost }],
             });
-            setOpen(false);
+            closeForm();
             setItemName('');
             pushToast('Purchase Request created and routed to L1 Director.');
           }}
@@ -134,7 +143,7 @@ export function PurchaseRequestsPage() {
             <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full rounded-[6px] border border-line-strong p-2.5 text-[13px]" />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="secondary" type="button" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="secondary" type="button" onClick={closeForm}>Cancel</Button>
             <Button type="submit">Submit PR</Button>
           </div>
         </form>

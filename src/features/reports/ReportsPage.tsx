@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, Plus, Sparkles } from 'lucide-react';
 import { useDb } from '@/src/hooks/useDbData';
@@ -15,13 +15,24 @@ import { SyncChip } from '@/src/components/status/SyncChip';
 export function ReportsPage() {
   const db = useDb();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const { userId, activeRole, zohoOrgScope } = useSessionStore();
   const pushToast = useUIStore((s) => s.pushToast);
 
   const [tab, setTab] = useState('all');
   const [aiOpen, setAiOpen] = useState(params.get('build_ai') === '1');
   const [newOpen, setNewOpen] = useState(params.get('new') === '1');
+  useEffect(() => {
+    if (params.get('new') === '1') setNewOpen(true);
+  }, [params]);
+  const closeNewReport = () => {
+    setNewOpen(false);
+    if (params.has('new')) setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete('new');
+      return next;
+    });
+  };
   const [newPurpose, setNewPurpose] = useState('');
   const [periodStart, setPeriodStart] = useState('2026-12-01');
   const [periodEnd, setPeriodEnd] = useState('2026-12-20');
@@ -191,7 +202,7 @@ export function ReportsPage() {
       </Modal>
 
       {/* New Report Modal */}
-      <Modal open={newOpen} onClose={() => setNewOpen(false)} title="New Report" maxWidth="max-w-[460px]">
+      <Modal open={newOpen} onClose={closeNewReport} title="New Report" maxWidth="max-w-[460px]">
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -212,7 +223,7 @@ export function ReportsPage() {
                 check_number: checkNumber.trim() || undefined,
                 apv_number: apvNumber.trim() || undefined,
               });
-              setNewOpen(false);
+              closeNewReport();
               pushToast(`Created draft report ${created.report_number}.`);
               navigate(`/reports/${created.id}`);
             } catch {
@@ -267,7 +278,7 @@ export function ReportsPage() {
           </label>
           <div className="flex justify-end gap-2 border-t border-[#edf0f5] pt-3">
             <Button type="submit" disabled={creatingReport || !newPurpose.trim() || !periodStart || !periodEnd || periodStart > periodEnd}>{creatingReport ? 'Saving…' : 'Save'}</Button>
-            <Button variant="secondary" type="button" onClick={() => setNewOpen(false)}>Cancel</Button>
+            <Button variant="secondary" type="button" onClick={closeNewReport}>Cancel</Button>
           </div>
         </form>
       </Modal>

@@ -3,9 +3,9 @@ import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowDown, ArrowDownToLine, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpFromLine, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight,
-  CircleHelp, ClipboardCheck, Cloud, Copy, CreditCard, ExternalLink, FileText, Filter,
-  Expand, Folder, Info, List, Mail, MapPin, MoreHorizontal, Plane, Plus, ReceiptText, RefreshCw, Settings,
-  Search, Send, Table2, Trash2, TriangleAlert, Upload, UserRound, X,
+  CircleHelp, ClipboardCheck, Cloud, Copy, CreditCard, Download, ExternalLink, FileText, Filter,
+  Expand, Folder, Info, List, Mail, MapPin, MessageSquare, MoreHorizontal, Plane, Plus, ReceiptText, RefreshCw, Settings,
+  Search, Send, Star, Table2, Trash2, TriangleAlert, Upload, UserRound, X,
 } from 'lucide-react';
 import { useDb } from '@/src/hooks/useDbData';
 import { useSessionStore } from '@/src/store/session';
@@ -74,6 +74,28 @@ function displayDate(value: string) {
   return date
     ? date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
     : value;
+}
+
+function statusLabel(status: Expense['status']) {
+  if (status === 'reimbursed') return 'REIMBURSED';
+  if (status === 'approved') return 'APPROVED';
+  if (status === 'submitted') return 'AWAITING APPROVAL';
+  if (status === 'rejected') return 'REJECTED';
+  if (status === 'unsubmitted') return 'UNSUBMITTED';
+  return 'UNREPORTED';
+}
+
+function statusClass(status: Expense['status']) {
+  if (status === 'reimbursed') return 'bg-[#20b47b] text-white';
+  if (status === 'approved') return 'bg-[#e2f6ef] text-[#18a576]';
+  if (status === 'submitted') return 'bg-[#fff1e7] text-[#f07824]';
+  if (status === 'rejected') return 'bg-[#fff0f0] text-[#dc4c4c]';
+  return 'bg-[#fff1e7] text-[#f07824]';
+}
+
+function isImageDocument(document: Expense['documents'][number]) {
+  if (document.media_type) return document.media_type.startsWith('image/');
+  return /\.(png|jpe?g|gif|webp|svg)$/i.test(document.file_name);
 }
 
 function Required({ children }: { children: ReactNode }) {
@@ -465,11 +487,25 @@ function ExpenseTable({
           const document = expense.documents[0];
           const approved = expense.status === 'approved' || expense.status === 'reimbursed';
           return (
-            <tr key={expense.id} className={`group h-20 border-b border-[#ededed] last:border-b-0 ${selectedRow ? 'bg-[#f1f2ff]' : 'hover:bg-[#fafbff]'}`}>
+            <tr
+              key={expense.id}
+              tabIndex={0}
+              aria-label={`Open expense ${expense.expense_number}`}
+              onClick={(event) => {
+                if ((event.target as HTMLElement).closest('button, input, a, select')) return;
+                onOpenExpense(expense.id);
+              }}
+              onKeyDown={(event) => {
+                if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+                event.preventDefault();
+                onOpenExpense(expense.id);
+              }}
+              className={`group h-20 cursor-pointer border-b border-[#ededed] last:border-b-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#3b82f6] ${selectedRow ? 'bg-[#f1f2ff]' : 'hover:bg-[#fafbff]'}`}
+            >
               <td className="px-2 text-center"><input aria-label={`Select ${expense.expense_number}`} type="checkbox" checked={selectedRow} onChange={() => onToggle(expense.id)} /></td>
               <td className="px-3">
                 <div className="flex items-center gap-3">
-                  {document && !document.media_type.includes('pdf')
+                  {document && isImageDocument(document)
                     ? <img src={document.url} alt="" className="h-12 w-12 shrink-0 rounded-[4px] border border-[#e5e5e5] object-cover" />
                     : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[4px] border border-dashed border-[#d8d8d8] bg-[#fff8f8]"><FileText className="h-6 w-6 text-[#f04438]" /></div>}
                   <div className="min-w-0">
@@ -966,21 +1002,6 @@ function ReceiptView({
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [previewUrl]);
 
-  const statusLabel = (status: Expense['status']) => {
-    if (status === 'reimbursed') return 'REIMBURSED';
-    if (status === 'approved') return 'APPROVED';
-    if (status === 'submitted') return 'AWAITING APPROVAL';
-    if (status === 'rejected') return 'REJECTED';
-    if (status === 'unsubmitted') return 'UNSUBMITTED';
-    return 'UNREPORTED';
-  };
-  const statusClass = (status: Expense['status']) => {
-    if (status === 'reimbursed') return 'bg-[#20b47b] text-white';
-    if (status === 'approved') return 'bg-[#e2f6ef] text-[#18a576]';
-    if (status === 'submitted') return 'bg-[#fff1e7] text-[#f07824]';
-    if (status === 'rejected') return 'bg-[#fff0f0] text-[#dc4c4c]';
-    return 'bg-[#fff1e7] text-[#f07824]';
-  };
   const pageCount = Math.max(1, Math.ceil(expenses.length / pageSize));
   const visibleExpenses = expenses.slice((page - 1) * pageSize, page * pageSize);
   const rangeStart = expenses.length ? (page - 1) * pageSize + 1 : 0;
@@ -1445,9 +1466,231 @@ function RightRail({ collapsed, setCollapsed, onHelp, overlayOpen = false }: { c
   </>;
 }
 
-function ExpenseDetailModal({ expense, db, onClose }: { expense: Expense | null; db: ReturnType<typeof useDb>; onClose: () => void }) {
-  if (!expense) return null;
-  return <div className="fixed inset-0 z-[55] flex items-center justify-center bg-black/30"><div className="w-[520px] rounded border bg-white p-5"><div className="flex items-center justify-between"><h2 className="text-[18px] font-semibold">{expense.merchant_name}</h2><button onClick={onClose} aria-label="Close" title="Close"><X className="h-5 w-5" /></button></div><div className="mt-4 space-y-2 text-[13px]"><p>Date: {displayDate(expense.expense_date)}</p><p>Category: {db.categories.find((item) => item.id === expense.category_id)?.name ?? 'Uncategorized'}</p><p>Amount: PHP{formatAmount(expense.amount)}</p><p>Status: {expense.status}</p></div></div></div>;
+function ExpenseSplitView({
+  expense, expenses, db, onSelectExpense, onClose, onClone, onOpenReport,
+  selected, onToggleSelected, onNewExpense, onAddReceipt, sortOpen, sortBy, sortDirection,
+  onToggleSort, onSort, onRefresh, onImport, onExport, onDuplicate, onWarning, warningId,
+}: {
+  expense: Expense; expenses: Expense[]; db: ReturnType<typeof useDb>;
+  onSelectExpense: (id: string) => void; onClose: () => void;
+  onClone: (expense: Expense) => void; onOpenReport: (id: string) => void;
+  selected: string[]; onToggleSelected: (id: string) => void; onNewExpense: () => void; onAddReceipt: () => void;
+  sortOpen: boolean; sortBy: ExpenseSortField; sortDirection: SortDirection;
+  onToggleSort: () => void; onSort: (field: ExpenseSortField) => void;
+  onRefresh: () => void; onImport: () => void; onExport: () => void;
+  onDuplicate: (expense: Expense) => void; onWarning: (id: string) => void;
+  warningId: string | null;
+}) {
+  const [activeTab, setActiveTab] = useState<'details' | 'comments' | 'history'>('details');
+  const [selectedReceiptId, setSelectedReceiptId] = useState(expense.documents[0]?.id ?? '');
+  const category = db.categories.find((item) => item.id === expense.category_id)?.name ?? 'Uncategorized';
+  const categoryCode = db.categories.find((item) => item.id === expense.category_id)?.gl_code;
+  const report = db.reports.find((item) => item.id === expense.report_id);
+  const branch = db.branches.find((item) => item.id === expense.branch_id);
+  const account = db.paymentAccounts.find((item) => item.id === expense.payment_account_id);
+  const customer = db.customers.find((item) => item.id === expense.customer_id);
+  const project = db.projects.find((item) => item.id === expense.project_id);
+  const purchaseRequest = db.purchaseRequests.find((item) => item.id === expense.purchase_request_id);
+  const receipt = expense.documents.find((document) => document.id === selectedReceiptId) ?? expense.documents[0];
+  const currencyLabel = expense.currency === 'INR' ? 'Rs.' : expense.currency;
+  const amountLabel = `${currencyLabel} ${formatAmount(expense.amount)}`;
+  const assignedTags = expense.tags?.map((assigned) => {
+    const tag = db.tags.find((item) => item.id === assigned.tag_id);
+    const option = tag?.options.find((item) => item.id === assigned.option_id);
+    return tag ? `${tag.name}: ${option?.name ?? '—'}` : null;
+  }).filter((value): value is string => Boolean(value)) ?? [];
+  const detailRows = [
+    ['Description', expense.description || '—'],
+    ['Policy', branch?.name || '—'],
+    ['Payment Mode', account?.name || '—'],
+    ['Reference#', expense.reference_number || '—'],
+    ['Associated Request', purchaseRequest?.pr_number || '—'],
+    ['Customer', customer?.name || '—'],
+    ['Project', project?.name || '—'],
+    ['Expense Location', branch?.name || '—'],
+  ];
+
+  return (
+    <div className="grid min-w-0 grid-cols-1 gap-0 overflow-hidden rounded-[4px] border border-[#dcdcf4] bg-white lg:grid-cols-[minmax(300px,23vw)_minmax(0,1fr)]">
+      <aside className="flex min-h-[300px] min-w-0 flex-col border-b border-[#e5e7eb] bg-[#fbfcfe] lg:max-h-[calc(100vh-150px)] lg:border-b-0 lg:border-r">
+        <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-[#e5e7eb] px-5">
+          <div className="flex items-center gap-1">
+            <button type="button" className="flex items-center gap-1 text-[16px] font-semibold text-[#1f2937]">All Expenses <ChevronDown className="h-3.5 w-3.5" /></button>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="New expense" title="New expense" onClick={onNewExpense} className="flex h-9 w-9 items-center justify-center rounded-[4px] bg-[#3b82f6] text-white hover:bg-[#2563eb]"><Plus className="h-5 w-5" /></button>
+            <SortDropdown
+              open={sortOpen}
+              onToggle={onToggleSort}
+              field={sortBy}
+              direction={sortDirection}
+              onSort={onSort}
+              onRefresh={onRefresh}
+              onImport={onImport}
+              onExport={onExport}
+            />
+          </div>
+        </div>
+        <div className="min-h-0 divide-y divide-[#e7e8f4] overflow-y-auto">
+          {expenses.map((item) => {
+            const itemCategory = db.categories.find((entry) => entry.id === item.category_id)?.name ?? 'Uncategorized';
+            const itemReceipt = item.documents[0];
+            const isCurrent = item.id === expense.id;
+            return (
+              <div key={item.id} className={`relative border-l-[3px] px-3 py-3 transition-colors ${isCurrent ? 'border-l-[#3b82f6] bg-[#f7f8ff]' : 'border-l-transparent hover:bg-[#fafbff]'}`}>
+                <input aria-label={`Select ${item.expense_number}`} type="checkbox" checked={selected.includes(item.id)} onChange={() => onToggleSelected(item.id)} className="absolute left-3 top-4 h-4 w-4" />
+                <button
+                  type="button"
+                  aria-current={isCurrent ? 'true' : undefined}
+                  onClick={() => onSelectExpense(item.id)}
+                  className="block w-full pl-8 text-left"
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] text-[#687996]">{displayDate(item.expense_date)}</span>
+                    <span className="truncate text-[13px] font-medium tabular-nums text-[#1f2937]">{item.currency === 'INR' ? 'Rs.' : item.currency} {formatAmount(item.amount)}</span>
+                  </span>
+                  <span className="mt-1 block truncate text-[14px] text-[#2878e8]">{itemCategory}</span>
+                  <span className="mt-0.5 block truncate text-[13px] text-[#303846]">{item.merchant_name}</span>
+                </button>
+                <div className="mt-3 flex items-center justify-between pl-8">
+                  <span className={`rounded-[2px] px-2 py-1 text-[9px] font-semibold tracking-[0.08em] ${statusClass(item.status)}`}>{statusLabel(item.status)}</span>
+                  <div className="relative flex items-center gap-2">
+                    {itemReceipt && <FileText className="h-3.5 w-3.5 text-[#2878e8]" />}
+                    <button type="button" aria-label={`Clone ${item.expense_number}`} title="Clone" onClick={() => onDuplicate(item)} className="text-[#c3cbe0] hover:text-[#2878e8]"><Copy className="h-3.5 w-3.5" /></button>
+                    <button type="button" aria-label={`Policy warning for ${item.expense_number}`} title="Policy warning" onClick={() => onWarning(item.id)} className="text-[#c3cbe0] hover:text-[#f79009]"><TriangleAlert className="h-3.5 w-3.5" /></button>
+                    {warningId === item.id && <span className="absolute right-0 top-5 z-20 w-48 rounded border bg-white p-2 text-[11px] shadow">{item.violations[0]?.message ?? 'No policy issue.'}</span>}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </aside>
+
+      <section className="flex min-h-[560px] min-w-0 flex-col lg:max-h-[calc(100vh-150px)]">
+        <header className="flex min-h-[60px] shrink-0 items-center justify-between gap-3 border-b border-[#e5e7eb] px-4 sm:px-6">
+          <div className="min-w-0">
+            <p className="truncate text-[13px] text-[#60708e]">Location: {branch?.name ?? 'Expenses'}</p>
+            <h1 className="truncate text-[18px] font-medium text-[#303846]">{category}</h1>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" onClick={() => onClone(expense)} className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#d1d5db] bg-white px-3 text-[12px] font-medium text-[#374151] hover:bg-[#f9fafb]">
+              <Copy className="h-3.5 w-3.5" /> Clone
+            </button>
+            <button type="button" onClick={onClose} aria-label="Close expense details" title="Close" className="flex h-8 w-8 items-center justify-center rounded-[4px] text-[#6b7280] hover:bg-[#f3f4f6] hover:text-[#1f2937]">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {report && <button type="button" onClick={() => onOpenReport(report.id)} className="mx-4 mt-4 flex min-h-[82px] items-center gap-4 rounded-[4px] border border-[#dcdcf4] bg-white px-5 text-left hover:bg-[#fbfbff] sm:mx-6">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#f0f1ff]"><Folder className="h-5 w-5 text-[#60708e]" /></span>
+            <span className="min-w-0"><span className="block text-[13px] text-[#60708e]">Associated Report</span><span className="mt-1 block truncate text-[14px] font-medium text-[#2878e8]">{report.report_name} - {report.report_number} {displayDate(expense.expense_date)}</span></span>
+          </button>}
+          <div className="grid min-w-0 grid-cols-1 xl:grid-cols-[minmax(320px,0.72fr)_minmax(0,1.28fr)]">
+            <div className="border-b border-[#e5e7eb] bg-white p-4 sm:p-6 xl:border-b-0 xl:border-r">
+              <div className="flex min-h-[300px] items-center justify-center overflow-hidden border border-[#e5e7eb] bg-white sm:min-h-[390px]">
+                {receipt && isImageDocument(receipt)
+                  ? <img src={receipt.url} alt={receipt.file_name} className="max-h-[560px] w-full object-contain" />
+                  : receipt
+                    ? <div className="flex h-full flex-col items-center justify-center px-6 text-center"><FileText className="h-14 w-14 text-[#f04454]" /><p className="mt-3 text-[12px] text-[#6b7280]">{receipt.file_name}</p></div>
+                    : <div className="text-center text-[12px] text-[#9ca3af]"><FileText className="mx-auto h-12 w-12 text-[#d1d5db]" /><p className="mt-2">No receipt attached</p></div>}
+              </div>
+              <div className="flex min-h-[50px] items-center justify-between border border-t-0 border-[#e5e7eb] px-3">
+                <div className="flex min-w-0 items-center gap-2 overflow-x-auto py-1">
+                  {expense.documents.map((document) => (
+                    <button type="button" key={document.id} onClick={() => setSelectedReceiptId(document.id)} aria-label={`View ${document.file_name}`} title={document.file_name} className={`flex h-8 w-9 shrink-0 items-center justify-center rounded-[3px] border ${receipt?.id === document.id ? 'border-[#2878e8] bg-[#eef4ff]' : 'border-[#dfe3ef] bg-white'}`}>
+                      <FileText className="h-4 w-4 text-[#f04454]" />
+                    </button>
+                  ))}
+                  <button type="button" aria-label="Add receipt" title="Add receipt" onClick={onAddReceipt} className="flex h-8 w-9 shrink-0 items-center justify-center rounded-[3px] border border-dashed border-[#dfe3ef] text-[#2878e8]"><Plus className="h-4 w-4" /></button>
+                </div>
+                <div className="ml-3 flex shrink-0 items-center gap-2 border-l border-[#edf0f3] pl-3">
+                  <Star className={`h-4 w-4 ${receipt?.is_primary ? 'fill-[#fbbf24] text-[#fbbf24]' : 'text-[#fbbf24]'}`} />
+                  {receipt && <a href={receipt.url} download={receipt.file_name} aria-label="Download receipt" title="Download receipt" className="text-[#4b5563] hover:text-[#2878e8]"><Download className="h-4 w-4" /></a>}
+                  <Trash2 className="h-4 w-4 text-[#ef4444]" />
+                </div>
+              </div>
+            </div>
+
+            <div className="min-w-0">
+              <div className="min-h-[300px] border-b border-[#e5e7eb] px-5 py-5 sm:px-8" style={{ backgroundImage: 'radial-gradient(#e7e8f4 1px, transparent 1px), radial-gradient(#eef0f8 1px, transparent 1px)', backgroundPosition: '0 0, 7px 7px', backgroundSize: '14px 14px' }}>
+                <div className="flex items-start justify-between gap-3">
+                  <p className="flex items-center gap-2 text-[13px] text-[#60708e]"><CalendarDays className="h-4 w-4" />{displayDate(expense.expense_date)}</p>
+                  <span className={`rounded-[3px] px-2 py-1 text-[10px] font-semibold tracking-[0.06em] ${statusClass(expense.status)}`}>{statusLabel(expense.status)}</span>
+                </div>
+                <h2 className="mt-3 text-[17px] font-medium text-[#1f2937]">{category}{categoryCode ? ` - ${categoryCode}` : ''} <span className="font-normal text-[#60708e]">- {expense.expense_number.replace(/^EXP-/, '')}</span></h2>
+                <p className="mt-3 border-b border-[#e4e6f0] pb-4 text-[13px] text-[#60708e]">Merchant : <span className="ml-1 text-[#1f2937]">{expense.merchant_name}</span></p>
+                <div className="mt-5">
+                  {expense.is_reimbursable && <span className="inline-flex items-center gap-1 rounded-[3px] bg-[#f0f2f8] px-2 py-1 text-[10px] font-semibold tracking-[0.08em] text-[#60708e]">Ⓡ REIMBURSABLE</span>}
+                  <p className="mt-2 text-[28px] font-normal tracking-tight text-[#1f2937]">{amountLabel}</p>
+                  {expense.currency !== 'PHP' && <p className="text-[12px] text-[#60708e]">Amount in PHP: PHP{formatAmount(expense.base_amount)} (1 {expense.currency} = {expense.exchange_rate} PHP)</p>}
+                </div>
+              </div>
+
+              <div className="mx-5 flex gap-6 border-b border-[#dcdcf4] sm:mx-8">
+                {([
+                  ['details', 'Details'],
+                  ['comments', 'Comments'],
+                  ['history', 'History'],
+                ] as const).map(([id, label]) => (
+                  <button
+                    type="button"
+                    key={id}
+                    onClick={() => setActiveTab(id)}
+                    className={`flex items-center gap-1.5 border-b-2 py-3 text-[14px] font-medium ${activeTab === id ? 'border-[#3b82f6] text-[#2878e8]' : 'border-transparent text-[#1f2937] hover:text-[#374151]'}`}
+                  >
+                    {label}
+                    {id === 'comments' && <span className="text-[10px]">({expense.comments.length})</span>}
+                  </button>
+                ))}
+              </div>
+
+              {activeTab === 'details' && (
+                <div className="divide-y divide-[#e7e8f4] px-5 sm:px-8">
+                  {detailRows.map(([label, value], index) => (
+                    <div key={label} className={`grid grid-cols-[minmax(120px,0.55fr)_minmax(0,1fr)] gap-3 py-3 text-[13px] ${index === 0 ? 'pb-4 pt-5' : ''}`}>
+                      <span className="text-[#60708e]">{label}</span>
+                      <span className="break-words font-medium text-[#1f2937]">{value}</span>
+                    </div>
+                  ))}
+                  <div className="grid grid-cols-[minmax(120px,0.55fr)_minmax(0,1fr)] gap-3 py-3 text-[13px]">
+                    <span className="text-[#60708e]">Tags</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {assignedTags.length ? assignedTags.map((tag) => <span key={tag} className="rounded border border-[#e3e5f1] bg-[#f8f8fd] px-2 py-1 text-[11px] text-[#374151]">{tag}</span>) : <span className="text-[#1f2937]">—</span>}
+                    </div>
+                  </div>
+                  {expense.violations.length > 0 && (
+                    <div className="space-y-2 py-4">
+                      {expense.violations.map((violation) => <p key={violation.id} className="rounded border border-[#f5d6a5] bg-[#fff9ed] px-3 py-2 text-[12px] text-[#9a6700]">{violation.message}</p>)}
+                    </div>
+                  )}
+                </div>
+              )}
+              {activeTab === 'comments' && (
+                <div className="px-5 py-5 sm:px-8">
+                  {expense.comments.length
+                    ? <div className="space-y-4">{expense.comments.map((comment) => <article key={comment.id} className="rounded border border-[#e5e7eb] p-3"><p className="text-[13px] text-[#374151]">{comment.body}</p><p className="mt-2 text-[11px] text-[#9ca3af]">{displayDate(comment.created_at)}</p></article>)}</div>
+                    : <div className="py-10 text-center"><MessageSquare className="mx-auto h-7 w-7 text-[#cbd5e1]" /><p className="mt-2 text-[13px] font-medium text-[#374151]">No comments yet</p><p className="mt-1 text-[12px] text-[#6b7280]">Comments for this expense will appear here.</p></div>}
+                </div>
+              )}
+              {activeTab === 'history' && (
+                <div className="space-y-4 px-5 py-5 sm:px-8">
+                  {[['Created', expense.created_at], ['Last updated', expense.updated_at]].map(([label, date]) => (
+                    <div key={label} className="flex gap-3">
+                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#3b82f6]" />
+                      <div><p className="text-[12px] font-medium text-[#374151]">{label}</p><p className="mt-0.5 text-[11px] text-[#6b7280]">{displayDate(date)}</p></div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
 }
 
 function ReportPickerModal({ open, reports, onClose, onSelect }: { open: boolean; reports: ReturnType<typeof useDb>['reports']; onClose: () => void; onSelect: (id: string) => void }) {
@@ -1465,7 +1708,7 @@ export function ExpensesPage() {
   const db = useDb();
   const navigate = useNavigate();
   const { userId } = useSessionStore();
-  const { pushToast } = useUIStore();
+  const { pushToast, sidebarCollapsed } = useUIStore();
   const sortBy = useExpenseSortStore((state) => state.field);
   const sortDirection = useExpenseSortStore((state) => state.direction);
   const setSortBy = useExpenseSortStore((state) => state.setSort);
@@ -1494,6 +1737,9 @@ export function ExpensesPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [warningId, setWarningId] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(params.get('new') === '1');
+  useEffect(() => {
+    if (params.get('new') === '1') setModalOpen(true);
+  }, [params]);
   const [modalTab, setModalTab] = useState<ModalTab>('expense');
   const [form, setForm] = useState<ExpenseForm>(emptyForm);
   const [dirty, setDirty] = useState(false);
@@ -1718,6 +1964,41 @@ export function ExpensesPage() {
     setModalTab(next); setModalOpen(true); setNewMenuOpen(false); setAllMenuOpen(false);
     setViewMenuOpen(false); setMoreMenuOpen(false); setAutoscanOpen(false); setParams({ new: '1' });
   };
+  const cloneExpense = (expense: Expense) => {
+    const account = db.paymentAccounts.find((item) => item.id === expense.payment_account_id);
+    const branchName = db.branches.find((item) => item.id === expense.branch_id)?.name;
+    const selectableLocations = ['[Company Name]', 'Manila', 'Dubai'];
+    const paymentMode = account?.type === 'corporate_card'
+      ? 'Corporate Card'
+      : account?.type === 'personal'
+        ? 'Personal'
+        : 'Cash';
+    setForm({
+      ...emptyForm(),
+      expenseDate: expense.expense_date,
+      merchant: expense.merchant_name,
+      category: db.categories.find((item) => item.id === expense.category_id)?.name ?? '',
+      amount: expense.amount,
+      currency: expense.currency,
+      claim: expense.is_reimbursable,
+      tax: db.taxes.find((item) => item.id === expense.tax_id)?.name ?? '',
+      location: branchName && selectableLocations.includes(branchName) ? branchName : '[Company Name]',
+      expenseLocation: branchName && selectableLocations.includes(branchName) ? branchName : '[Company Name]',
+      paymentMode,
+      description: expense.description ?? '',
+      customer: db.customers.find((item) => item.id === expense.customer_id)?.name ?? '',
+      billable: expense.is_billable,
+      project: db.projects.find((item) => item.id === expense.project_id)?.name ?? '',
+      reference: expense.reference_number ?? '',
+      accountingTags: 'None',
+      segment: 'None',
+      supplier: 'None',
+      purchaseRequest: db.purchaseRequests.find((item) => item.id === expense.purchase_request_id)?.pr_number ?? '',
+    });
+    setDirty(false);
+    setOpenExpenseId(null);
+    openModal('expense');
+  };
   const closeModal = () => {
     if (dirty && !window.confirm('Discard unsaved changes?')) return;
     setModalOpen(false); setDirty(false); setParams({});
@@ -1845,9 +2126,18 @@ export function ExpensesPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-80px)] bg-white text-[#303030]">
+    <div
+      className={`min-h-[calc(100vh-80px)] bg-white text-[#303030] ${openExpense ? '-mt-8 min-h-[calc(100vh-56px)]' : ''}`}
+      style={openExpense ? {
+        width: `calc(100vw - ${sidebarCollapsed ? '68px' : '244px'})`,
+        maxWidth: 'none',
+        position: 'relative',
+        left: '50%',
+        transform: 'translateX(-50%)',
+      } : undefined}
+    >
       <input ref={fileInputRef} type="file" className="hidden" onChange={(event) => handleFile(event.target.files?.[0])} />
-      {viewMode === 'list' && <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-[#e5e5e5] pb-4">
+      {viewMode === 'list' && !openExpense && <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-[#e5e5e5] pb-4">
         <div>
           <div className="flex items-baseline gap-3">
             <h1 className="text-[52px] font-bold leading-none tracking-[-0.06em] text-black"><RevealText text="Expenses." mode="word" stagger={40} /></h1>
@@ -1856,7 +2146,7 @@ export function ExpensesPage() {
           <p className="mt-2 text-[13px] text-[#737373]">Track receipts, mileage, per diem, and itemized claims synced across Zoho Expense organizations.</p>
         </div>
       </div>}
-      <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-[#e5e5e5]">
+      {!openExpense && <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-[#e5e5e5]">
         <div className="flex min-w-0 flex-1 overflow-x-auto">
           <button onClick={() => { setTab('unreported'); setAllMenuOpen(false); setNewMenuOpen(false); setViewMenuOpen(false); setMoreMenuOpen(false); setAutoscanOpen(false); }} className={`relative flex shrink-0 items-center px-3 text-[13px] ${tab === 'unreported' ? 'border-b-2 border-[#2f78e9] text-[#2f78e9]' : ''}`}>Unreported Expenses</button>
           <div className={`relative flex h-full items-center ${tab !== 'unreported' ? 'border-b-2 border-[#2f78e9] text-[#2f78e9]' : ''}`} data-expense-menu>
@@ -1901,8 +2191,8 @@ export function ExpensesPage() {
             </div>}
           </div>
         </div>
-      </div>
-      {filterOpen && (
+      </div>}
+      {filterOpen && !openExpense && (
         <div className="flex min-h-12 flex-wrap items-center gap-3 border-b border-[#e5e5e5] py-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111] text-white"><Filter className="h-4 w-4" /></div>
           <label className="flex items-center gap-2 rounded-full bg-[#f4f4f4] px-3 py-1.5 text-[12px]">
@@ -1925,7 +2215,32 @@ export function ExpensesPage() {
           <button aria-label="Close filter" title="Close filter" onClick={() => { setFilterOpen(false); setCategoryMenuOpen(false); }} className="ml-auto"><X className="h-4 w-4" /></button>
         </div>
       )}
-      {loading ? <div className="p-8"><div className="h-8 w-full animate-pulse rounded bg-[#f1f1f1]" /><div className="mt-4 h-64 w-full animate-pulse rounded bg-[#f6f6f6]" /></div> : loadError ? <div className="flex min-h-[500px] flex-col items-center justify-center"><TriangleAlert className="h-8 w-8 text-[#d92d20]" /><p className="mt-3">Unable to load expenses.</p><button onClick={() => { setLoadError(false); setLoading(true); window.setTimeout(() => setLoading(false), 320); }} className="mt-3 rounded border px-3 py-2 text-[12px]">Retry</button></div> : tab === 'unreported' ? (
+      {openExpense ? (
+        <ExpenseSplitView
+          expense={openExpense}
+          expenses={filtered}
+          db={db}
+          onSelectExpense={setOpenExpenseId}
+          onClose={() => setOpenExpenseId(null)}
+          onClone={cloneExpense}
+          onOpenReport={openReport}
+          selected={selected}
+          onToggleSelected={toggleSelected}
+          onNewExpense={() => openModal('expense')}
+          onAddReceipt={() => handleFile()}
+          sortOpen={moreMenuOpen}
+          sortBy={sortBy}
+          sortDirection={sortDirection}
+          onToggleSort={() => toggleMenu('more')}
+          onSort={(field) => { setSortBy(field); setMoreMenuOpen(false); }}
+          onRefresh={() => { setMoreMenuOpen(false); setLoading(true); window.setTimeout(() => setLoading(false), 320); pushToast('List refreshed.'); }}
+          onImport={() => { setMoreMenuOpen(false); navigate('/expenses/import'); }}
+          onExport={openExportPage}
+          onDuplicate={(item) => { void handleDuplicate(item); }}
+          onWarning={(id) => setWarningId(warningId === id ? null : id)}
+          warningId={warningId}
+        />
+      ) : loading ? <div className="p-8"><div className="h-8 w-full animate-pulse rounded bg-[#f1f1f1]" /><div className="mt-4 h-64 w-full animate-pulse rounded bg-[#f6f6f6]" /></div> : loadError ? <div className="flex min-h-[500px] flex-col items-center justify-center"><TriangleAlert className="h-8 w-8 text-[#d92d20]" /><p className="mt-3">Unable to load expenses.</p><button onClick={() => { setLoadError(false); setLoading(true); window.setTimeout(() => setLoading(false), 320); }} className="mt-3 rounded border px-3 py-2 text-[12px]">Retry</button></div> : tab === 'unreported' ? (
         <div className="mx-auto max-w-[900px] px-6 py-12">
           <DropZone onFile={(file) => pushToast(`Receipt ready: ${file.name}`)} />
           <div className="mt-5 flex justify-center gap-2"><div className="relative flex" data-expense-menu><button onClick={() => handleFile()} className="h-9 rounded-l border px-4 text-[13px]">Autoscan Receipts</button><button onClick={() => toggleMenu('autoscan')} aria-label="Autoscan receipts menu" title="Autoscan receipts menu" className="h-9 rounded-r border-l-0 border px-2"><ChevronDown className="h-4 w-4" /></button>{autoscanOpen && <div className="absolute left-0 top-10 z-20 w-44 rounded border bg-white p-1 shadow"><button onClick={() => handleFile()} className="w-full p-2 text-left text-[12px] hover:bg-[#f4f4f4]">From Computer</button><button onClick={() => pushToast('Cloud picker opened.')} className="w-full p-2 text-left text-[12px] hover:bg-[#f4f4f4]">From Cloud</button></div>}</div><button onClick={() => openModal('expense')} className="h-9 rounded border px-4 text-[13px]"><Plus className="mr-1 inline h-4 w-4" />New Expense</button></div>
@@ -1950,10 +2265,9 @@ export function ExpensesPage() {
           {viewMode === 'calendar' && <CalendarView expenses={filtered} month={month} setMonth={setMonth} onAddExpense={(date) => openModal('expense', date)} phpRateToBase={Number(db.currencies.find((rate) => rate.code === 'PHP')?.rate_to_base)} />}
         </div>
       ) : <EmptyIllustration message={emptyMessage[tab]} />}
-      <RightRail collapsed={railCollapsed} setCollapsed={setRailCollapsed} onHelp={openHelp} overlayOpen={helpOpen} />
+      {!openExpense && <RightRail collapsed={railCollapsed} setCollapsed={setRailCollapsed} onHelp={openHelp} overlayOpen={helpOpen} />}
       <ExpenseModal open={modalOpen} tab={modalTab} setTab={setModalTab} onClose={closeModal} form={form} update={update} db={db} saving={saving} onSave={(mode, payload) => void save(mode, payload)} onSaveAndNew={() => void save('expense', { perDiem: { travelLocation: '', location: '', start: '', end: '' }, rows: [] }, true)} onDirty={() => setDirty(true)} onFile={() => handleFile()} onToast={pushToast} onHelp={openHelp} />
       <AdvancedSearchModal open={advancedSearchOpen} db={db} initialValues={advancedSearch} onClose={() => setAdvancedSearchOpen(false)} onSearch={(values) => { setAdvancedSearch(values); setAdvancedSearchOpen(false); }} />
-      <ExpenseDetailModal expense={openExpense} db={db} onClose={() => setOpenExpenseId(null)} />
       <GetStartedOverlay open={helpOpen} onClose={closeHelp} onOpenModal={openModal} onFile={() => handleFile()} onToast={pushToast} onGPS={handleGPS} onReportPicker={() => setReportPickerOpen(true)} onSubmitConfirm={() => setSubmitConfirmOpen(true)} reportAssigned={reportAssigned} gpsActive={gpsActive} />
       <ReportPickerModal open={reportPickerOpen} reports={db.reports} onClose={() => setReportPickerOpen(false)} onSelect={() => { setReportAssigned(true); setReportPickerOpen(false); pushToast('Expenses assigned to report.'); }} />
       <SubmitConfirmModal open={submitConfirmOpen} count={selected.length || 0} report="ER-00000" onClose={() => setSubmitConfirmOpen(false)} onSubmit={() => { setSubmitConfirmOpen(false); pushToast('Expenses submitted.'); }} />
